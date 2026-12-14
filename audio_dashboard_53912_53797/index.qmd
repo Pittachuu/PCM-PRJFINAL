@@ -2,13 +2,15 @@
 title: "Guess the Sound"
 format:
   dashboard:
-    theme: quartz
+    theme: vapor
+    logo: assets/images/favicon.png
     css: assets/css/style.css
     nav-buttons: []
     orientation: rows
     scrolling: false
     include-in-header:
       text: |
+        <link rel="icon" type="image/png" href="assets/images/favicon.png">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
         <script src="assets/js/AudioProcessor.js"></script>
         <script src="assets/js/CityCanvas.js"></script>
@@ -102,6 +104,7 @@ function desenharGrelha(svg, y, valores, esquerda, direita, sufixo) {
 
 ::: {#quiz}
 
+```{=html}
 <div id="metrics-left" class="metrics">
   <div class="metrica"><small class="metrica-titulo">Pontuação</small><b class="metrica-valor" id="stat-score">0</b></div>
   <div class="metrica"><small class="metrica-titulo">Precisão</small><b class="metrica-valor" id="stat-accuracy">0%</b></div>
@@ -117,7 +120,13 @@ function desenharGrelha(svg, y, valores, esquerda, direita, sufixo) {
 <dialog id="add-dialog" class="add-dialog">
   <form id="add-form">
     <h3>Adicionar o teu som</h3>
-    <label>Ficheiro de som<input id="add-file" type="file" accept="audio/*"></label>
+    <label>Ficheiro de som</label>
+      <div class="audio-file-field">
+        <input id="add-file" type="file" accept="audio/*" hidden>
+        <button type="button" id="chooseAudioFile" class="file-btn">
+          Escolher ficheiro
+        </button>
+      </div>
     <label>Pergunta<input id="add-question" type="text" placeholder="Ex.: Que som é este?"></label>
     <label>Opção 1<input class="add-option" type="text"></label>
     <label>Opção 2<input class="add-option" type="text"></label>
@@ -138,6 +147,7 @@ function desenharGrelha(svg, y, valores, esquerda, direita, sufixo) {
 </dialog>
 
 <div id="card-area"></div>
+```
 
 :::
 
@@ -172,8 +182,11 @@ mutable results = []
 graficoProgresso = {
   const width = 300;
   const height = 130;
-  const total = questions.questions.length;
+  const total = app.game.questions.length; //Alterado para os 3 gráficos. Agora, o array correto é esse
   const svg = criarSvg(width, height);
+
+  console.log("Perguntas do jogo:", total);
+  console.log("Perguntas do JSON:", questions.questions.length);
 
   const x = d3.scaleLinear().domain([1, total]).range([35, width - 15]);
   const y = d3.scaleLinear().domain([0, 100]).range([height - 22, 10]);
@@ -293,12 +306,16 @@ graficoAcertosErros = {
 //| title: "Categorias"
 
 // Barras: percentagem de acertos em cada categoria
+//Alterado :) (Sim, podes remover)
 graficoCategorias = {
-  const width = 300;
-  const height = 130;
-  const svg = criarSvg(width, height);
-  const x = d3.scaleLinear().domain([0, 100]).range([0, 150]);
   const categorias = questions.categories;
+  const width = 300;
+  const height = Math.max(130, categorias.length * 28 + 10); //Alterado aqui (original: height = 130)
+
+  const svg = criarSvg(width, height)
+    .style("height", height + "px"); //Alterado aqui
+
+  const x = d3.scaleLinear().domain([0, 100]).range([0, 150]);
 
   for (let i = 0; i < categorias.length; i++) {
     const respostas = results.filter(r => r.category === categorias[i]);
@@ -309,13 +326,14 @@ graficoCategorias = {
       percentagem = Math.round((certas / respostas.length) * 100);
     }
 
-    const y = 14 + i * 28;
+    const y = 14 + i * 28; //Alterado aqui (original: y = 14 + i*28)
 
     svg.append("text")
       .attr("x", 4)
-      .attr("y", y + 9)
+      .attr("y", y + 5) //Alterado aqui (original: ("y", y + 9)
+      .attr("dominant-baseline", "middle") //Adicionado
       .attr("fill", "white")
-      .attr("font-size", 11)
+      .attr("font-size", 14) //Alterado aqui (original: ("font-size", 11))
       .text(categorias[i]);
 
     // Barra de fundo (100%)
@@ -339,9 +357,10 @@ graficoCategorias = {
 
     svg.append("text")
       .attr("x", 232)
-      .attr("y", y + 9)
+      .attr("y", y + 5) //Alterado aqui (original: ("y", y + 9)
+      .attr("dominant-baseline", "middle") //Adicionado
       .attr("fill", "white")
-      .attr("font-size", 11)
+      .attr("font-size", 14)  //Alterado aqui (original: ("font-size", 11))
       .text(percentagem + "%");
   }
 
@@ -381,7 +400,7 @@ painelEstatisticas = {
 graficoPontuacao = {
   const width = 600;
   const height = 260;
-  const total = questions.questions.length;
+  const total = app.game.questions.length; 
   const svg = criarSvg(width, height);
 
   // Cada resposta certa vale no máximo 15 pontos
@@ -442,7 +461,7 @@ graficoPontuacao = {
 graficoTempos = {
   const width = 600;
   const height = 260;
-  const total = questions.questions.length;
+  const total = app.game.questions.length;
   const svg = criarSvg(width, height);
 
   // O eixo vai pelo menos até 6 segundos
@@ -634,3 +653,113 @@ graficoHistograma = {
   return svg.node();
 }
 ```
+
+
+# Como Jogar {#como-jogar scrolling=true}
+
+## Row {.flow}
+
+::: {.card}
+
+```{=html}
+<div class="guia-conteudo">
+
+  <h1 class="guia-titulo">Guess the Sound</h1>
+  <p class="guia-subtitulo">Descobre o mundo através dos sons</p>
+
+  <div class="guia-row">
+
+    <div class="about-up-trapeze trapeze-game">
+      <div class="about-trapeze-content">
+        <i class="fa-solid fa-headphones"></i>
+      </div>
+    </div>
+
+    <div class="purple-rectangle">
+      <h2>Sobre o jogo</h2>
+      <p>
+        Guess the Sound é um jogo interativo desenvolvido no âmbito
+        da Unidade Curricular de Produção de Conteúdos Multimédia.
+        O objetivo consiste em identificar diferentes sons, explorando
+        simultaneamente conceitos de processamento e visualização de áudio.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="guia-row guia-reverse">
+
+    <div class="purple-rectangle">
+      <h2>Como Jogar</h2>
+      <p>
+        Reproduz o som apresentado, seleciona uma das quatro opções
+        disponíveis e confirma a tua resposta. Cada resposta correta
+        vale 10 pontos, com um bónus de 5 pontos caso respondas em
+        menos de 5 segundos.
+      </p>
+      <p>
+        Podes acompanhar o teu desempenho através dos gráficos,
+        adicionar os teus próprios sons e observar a cidade a reagir
+        às diferentes características do áudio.
+      </p>
+    </div>
+
+    <div class="about-down-trapeze trapeze-instructions">
+      <div class="about-trapeze-content">
+        <i class="fa-solid fa-gamepad"></i>
+      </div>
+    </div>
+
+  </div>
+
+  <h1 class="guia-titulo">Sobre Nós</h1>
+  <p class="guia-subtitulo">Conhece os criadores do projeto</p>
+
+  <div class="guia-row">
+
+    <div class="about-up-trapeze">
+      <div class="about-trapeze-content">
+        <i class="fa-solid fa-code"></i>
+      </div>
+    </div>
+
+    <div class="purple-rectangle">
+      <h2>Eduardo</h2>
+      <p>
+        Olá! O meu nome é Eduardo e sou estudante no Instituto Superior
+        de Engenharia de Lisboa (ISEL), onde frequento atualmente o
+        2.º ano da Licenciatura em Engenharia Informática e Multimédia.
+        Nasci em São Sebastião, Setúbal, mas foi em Lisboa que passei
+        grande parte da minha vida e onde tenho vindo a desenvolver
+        o meu percurso académico e pessoal.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="guia-row guia-reverse">
+
+    <div class="purple-rectangle">
+      <h2>Gabriel</h2>
+      <p>
+        O meu nome é Gabriel e sou estudante no curso de Engenharia
+        Informática e Multimédia no Instituto Superior de Engenharia
+        de Lisboa (ISEL), onde frequento atualmente o 2.º ano da
+        Licenciatura. Sou natural de Alcobaça, no distrito de Leiria,
+        e tenho um grande interesse por tecnologia e jogos, duas áreas
+        que despertam o meu interesse e me motivam a explorar novas ideias.
+      </p>
+    </div>
+
+    <div class="about-down-trapeze">
+      <div class="about-trapeze-content">
+        <i class="fa-solid fa-laptop-code"></i>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+```
+
+:::
