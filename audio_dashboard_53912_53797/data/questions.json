@@ -1,0 +1,53 @@
+{
+  "categories": ["Animais", "Veículos", "Natureza", "Casa", "Música"],
+  "questions": [
+    {
+      "id": 1,
+      "category": "Animais",
+      "audio": "assets/audio/cao.mp3",
+      "question": "Que animal é este?",
+      "options": ["Cão", "Gato", "Cavalo", "Vaca"],
+      "answer": 0
+    },
+    {
+      "id": 2,
+      "category": "Animais",
+      "audio": "assets/audio/gato.wav",
+      "question": "Que animal é este?",
+      "options": ["Cão", "Gato", "Cavalo", "Vaca"],
+      "answer": 1
+    },
+    {
+      "id": 3,
+      "category": "Veículos",
+      "audio": "assets/audio/motor.wav",
+      "question": "Que veículo é este?",
+      "options": ["Mota", "Comboio", "Avião", "Barco"],
+      "answer": 0
+    },
+    {
+      "id": 4,
+      "category": "Natureza",
+      "audio": "assets/audio/chuva.wav",
+      "question": "Que som da natureza é este?",
+      "options": ["Chuva", "Vento", "Trovão", "Mar"],
+      "answer": 0
+    },
+    {
+      "id": 5,
+      "category": "Casa",
+      "audio": "assets/audio/campainha.wav",
+      "question": "Que som de casa é este?",
+      "options": ["Telefone", "Campainha", "Despertador", "Micro-ondas"],
+      "answer": 1
+    },
+    {
+      "id": 6,
+      "category": "Música",
+      "audio": "assets/audio/musica.mp3",
+      "question": "Que autor toca esta música?",
+      "options": ["Michael Jackson", "LadyGaga", "Drake", "Bruno Mars"],
+      "answer": 0
+    }
+  ]
+}

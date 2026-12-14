@@ -1,0 +1,636 @@
+---
+title: "Guess the Sound"
+format:
+  dashboard:
+    theme: quartz
+    css: assets/css/style.css
+    nav-buttons: []
+    orientation: rows
+    scrolling: false
+    include-in-header:
+      text: |
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        <script src="assets/js/AudioProcessor.js"></script>
+        <script src="assets/js/CityCanvas.js"></script>
+        <script src="assets/js/QuestionCard.js"></script>
+        <script src="assets/js/GameManager.js"></script>
+        <script src="assets/js/SoundForm.js"></script>
+        <script src="assets/js/App.js"></script>
+        <script>
+          window.App = App;
+        </script>
+    include-before-body:
+      text: |
+        <canvas id="cityCanvas"></canvas>
+    include-after-body:
+      text: |
+        <footer class="site-footer">
+          <div class="bottom-bar">
+            <h6 class="direitos-reservados">
+              <i class="bi bi-c-circle"></i>
+              2026 Copyright: Eduardo e Gabriel.
+            </h6>
+            <div class="footer-brand">
+              <i class="bi bi-soundwave"></i>
+              <span>Guess the Sound</span>
+            </div>
+          </div>
+        </footer>
+---
+
+# Jogo
+
+```{ojs}
+//| echo: false
+//| output: false
+
+questions = FileAttachment("data/questions.json").json()
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+
+app = new App(questions)
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+
+function getCores() {
+  return {
+    certo: "#4ade80",
+    errado: "#ff5c9d",
+    linha: "#a58bff",
+    texto: "#cfc4ff",
+    tempos: "#38bdf8",
+    categorias: ["#8b6cff", "#38bdf8", "#4ade80", "#fbbf24"]
+  };
+}
+
+// Cria o SVG, que se adapta ao tamanho do cartão
+function criarSvg(width, height) {
+  return d3.create("svg")
+    .attr("viewBox", [0, 0, width, height])
+    .style("width", "100%")
+    .style("height", "100%");
+}
+
+// Linhas da grelha, com o valor de cada uma à esquerda
+function desenharGrelha(svg, y, valores, esquerda, direita, sufixo) {
+  for (const valor of valores) {
+    svg.append("line")
+      .attr("x1", esquerda)
+      .attr("x2", direita)
+      .attr("y1", y(valor))
+      .attr("y2", y(valor))
+      .attr("stroke", "white")
+      .attr("stroke-opacity", 0.15);
+
+    svg.append("text")
+      .attr("x", 6)
+      .attr("y", y(valor) + 4)
+      .attr("fill", getCores().texto)
+      .attr("font-size", 12)
+      .text(valor + sufixo);
+  }
+}
+```
+
+## Row {height=68%}
+
+::: {#quiz}
+
+<div id="metrics-left" class="metrics">
+  <div class="metrica"><small class="metrica-titulo">Pontuação</small><b class="metrica-valor" id="stat-score">0</b></div>
+  <div class="metrica"><small class="metrica-titulo">Precisão</small><b class="metrica-valor" id="stat-accuracy">0%</b></div>
+  <div class="metrica"><small class="metrica-titulo">Pergunta</small><b class="metrica-valor" id="stat-question">1 / 1</b></div>
+</div>
+
+<div id="metrics-right" class="metrics">
+  <div class="metrica"><small class="metrica-titulo">Categoria</small><b class="metrica-valor" id="stat-category">-</b></div>
+  <div class="metrica"><small class="metrica-titulo">Tempo</small><b class="metrica-valor" id="stat-time">0.0s</b></div>
+</div>
+
+<button id="add-button" class="add-btn" type="button"><i class="fa-solid fa-plus"></i> Adicionar o teu som</button>
+<dialog id="add-dialog" class="add-dialog">
+  <form id="add-form">
+    <h3>Adicionar o teu som</h3>
+    <label>Ficheiro de som<input id="add-file" type="file" accept="audio/*"></label>
+    <label>Pergunta<input id="add-question" type="text" placeholder="Ex.: Que som é este?"></label>
+    <label>Opção 1<input class="add-option" type="text"></label>
+    <label>Opção 2<input class="add-option" type="text"></label>
+    <label>Opção 3<input class="add-option" type="text"></label>
+    <label>Opção 4<input class="add-option" type="text"></label>
+    <label>Qual é a opção certa?
+      <select id="add-answer">
+        <option value="0">Opção 1</option>
+        <option value="1">Opção 2</option>
+        <option value="2">Opção 3</option>
+        <option value="3">Opção 4</option>
+      </select>
+    </label>
+    <label>Categoria<select id="add-category"></select></label>
+    <p id="add-message"></p>
+    <div class="add-buttons"><button id="add-cancel" type="button">Fechar</button><button type="submit">Adicionar</button></div>
+  </form>
+</dialog>
+
+<div id="card-area"></div>
+
+:::
+
+```{ojs}
+//| echo: false
+//| output: false
+
+mutable results = []
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+
+// Sempre que o jogo muda, copia os resultados para o "results" dos gráficos
+{
+  app.game.onChange = () => {
+    mutable results = app.game.results.slice();
+  };
+}
+```
+
+## Row {.charts height=32%}
+
+### Column {width=25%}
+
+```{ojs}
+//| echo: false
+//| title: "O teu progresso"
+
+// Linha: precisão acumulada pergunta a pergunta
+graficoProgresso = {
+  const width = 300;
+  const height = 130;
+  const total = questions.questions.length;
+  const svg = criarSvg(width, height);
+
+  const x = d3.scaleLinear().domain([1, total]).range([35, width - 15]);
+  const y = d3.scaleLinear().domain([0, 100]).range([height - 22, 10]);
+
+  desenharGrelha(svg, y, [0, 50, 100], 35, width - 15, "%");
+
+  // Número de cada pergunta por baixo
+  for (let i = 1; i <= total; i++) {
+    svg.append("text")
+      .attr("x", x(i))
+      .attr("y", height - 6)
+      .attr("text-anchor", "middle")
+      .attr("fill", getCores().texto)
+      .attr("font-size", 10)
+      .text(i);
+  }
+
+  // Precisão acumulada: acertos até agora a dividir pelas respostas até agora
+  const pontos = [];
+  let acertos = 0;
+  for (let i = 0; i < results.length; i++) {
+    if (results[i].correct) {
+      acertos++;
+    }
+    pontos.push({ n: i + 1, precisao: (acertos / (i + 1)) * 100 });
+  }
+
+  const linha = d3.line()
+    .x(d => x(d.n))
+    .y(d => y(d.precisao));
+
+  svg.append("path")
+    .datum(pontos)
+    .attr("d", linha)
+    .attr("fill", "none")
+    .attr("stroke", getCores().linha)
+    .attr("stroke-width", 3);
+
+  svg.selectAll("circle")
+    .data(pontos)
+    .join("circle")
+    .attr("cx", d => x(d.n))
+    .attr("cy", d => y(d.precisao))
+    .attr("r", 4)
+    .attr("fill", "white");
+
+  return svg.node();
+}
+```
+
+### Column {width=25%}
+
+```{ojs}
+//| echo: false
+//| title: "Acertos vs Erros"
+
+// Donut: percentagem de respostas certas e erradas
+graficoAcertosErros = {
+  const acertos = results.filter(r => r.correct).length;
+  const erros = results.length - acertos;
+  const svg = criarSvg(260, 130);
+
+  // Sem respostas ainda, o anel fica cinzento
+  let dados = [{ cor: "rgba(255, 255, 255, 0.15)", valor: 1 }];
+  if (results.length > 0) {
+    dados = [
+      { cor: getCores().certo, valor: acertos },
+      { cor: getCores().errado, valor: erros }
+    ];
+  }
+
+  const pie = d3.pie()
+    .value(d => d.valor)
+    .sort(null);
+
+  const arco = d3.arc()
+    .innerRadius(38)
+    .outerRadius(58);
+
+  svg.append("g")
+    .attr("transform", "translate(65, 65)")
+    .selectAll("path")
+    .data(pie(dados))
+    .join("path")
+    .attr("d", arco)
+    .attr("fill", d => d.data.cor);
+
+  let percentagemAcertos = 0;
+  let percentagemErros = 0;
+  if (results.length > 0) {
+    percentagemAcertos = Math.round((acertos / results.length) * 100);
+    percentagemErros = 100 - percentagemAcertos;
+  }
+
+  svg.append("text")
+    .attr("x", 140)
+    .attr("y", 55)
+    .attr("fill", getCores().certo)
+    .attr("font-size", 13)
+    .text("● Acertos " + percentagemAcertos + "%");
+
+  svg.append("text")
+    .attr("x", 140)
+    .attr("y", 80)
+    .attr("fill", getCores().errado)
+    .attr("font-size", 13)
+    .text("● Erros " + percentagemErros + "%");
+
+  return svg.node();
+}
+```
+
+### Column {width=25%}
+
+```{ojs}
+//| echo: false
+//| title: "Categorias"
+
+// Barras: percentagem de acertos em cada categoria
+graficoCategorias = {
+  const width = 300;
+  const height = 130;
+  const svg = criarSvg(width, height);
+  const x = d3.scaleLinear().domain([0, 100]).range([0, 150]);
+  const categorias = questions.categories;
+
+  for (let i = 0; i < categorias.length; i++) {
+    const respostas = results.filter(r => r.category === categorias[i]);
+    const certas = respostas.filter(r => r.correct).length;
+
+    let percentagem = 0;
+    if (respostas.length > 0) {
+      percentagem = Math.round((certas / respostas.length) * 100);
+    }
+
+    const y = 14 + i * 28;
+
+    svg.append("text")
+      .attr("x", 4)
+      .attr("y", y + 9)
+      .attr("fill", "white")
+      .attr("font-size", 11)
+      .text(categorias[i]);
+
+    // Barra de fundo (100%)
+    svg.append("rect")
+      .attr("x", 75)
+      .attr("y", y)
+      .attr("width", x(100))
+      .attr("height", 10)
+      .attr("rx", 5)
+      .attr("fill", "white")
+      .attr("fill-opacity", 0.12);
+
+    // Barra com o valor
+    svg.append("rect")
+      .attr("x", 75)
+      .attr("y", y)
+      .attr("width", x(percentagem))
+      .attr("height", 10)
+      .attr("rx", 5)
+      .attr("fill", getCores().categorias[i % getCores().categorias.length]);
+
+    svg.append("text")
+      .attr("x", 232)
+      .attr("y", y + 9)
+      .attr("fill", "white")
+      .attr("font-size", 11)
+      .text(percentagem + "%");
+  }
+
+  return svg.node();
+}
+```
+
+### Column {width=25%}
+
+```{ojs}
+//| echo: false
+//| title: "Estatísticas"
+
+// Números gerais. O results.length só serve para esta célula se atualizar a cada resposta
+painelEstatisticas = {
+  const respostas = results.length;
+
+  return html`<div class="estatisticas">
+    <div class="estatistica"><span>Tempo médio</span><b>${app.game.getAverageTime().toFixed(1)}s</b></div>
+    <div class="estatistica"><span>Maior sequência</span><b>${app.game.bestStreak}</b></div>
+    <div class="estatistica"><span>Melhor pontuação</span><b>${app.game.bestScore}</b></div>
+  </div>`;
+}
+```
+
+# Estatísticas
+
+## Row {.charts}
+
+### Column {width=50%}
+
+```{ojs}
+//| echo: false
+//| title: "Pontuação acumulada"
+
+// Área: pontos totais depois de cada resposta
+graficoPontuacao = {
+  const width = 600;
+  const height = 260;
+  const total = questions.questions.length;
+  const svg = criarSvg(width, height);
+
+  // Cada resposta certa vale no máximo 15 pontos
+  const x = d3.scaleLinear().domain([0, total]).range([45, width - 20]);
+  const y = d3.scaleLinear().domain([0, total * 15]).range([height - 35, 15]);
+
+  desenharGrelha(svg, y, y.ticks(4), 45, width - 20, "");
+
+  for (let i = 0; i <= total; i++) {
+    svg.append("text")
+      .attr("x", x(i))
+      .attr("y", height - 12)
+      .attr("text-anchor", "middle")
+      .attr("fill", getCores().texto)
+      .attr("font-size", 12)
+      .text(i);
+  }
+
+  // Começa em 0 pontos e acrescenta um ponto por resposta
+  const pontos = [{ n: 0, total: 0 }];
+  for (let i = 0; i < results.length; i++) {
+    pontos.push({ n: i + 1, total: results[i].total });
+  }
+
+  const area = d3.area()
+    .x(d => x(d.n))
+    .y0(y(0))
+    .y1(d => y(d.total));
+
+  svg.append("path")
+    .datum(pontos)
+    .attr("d", area)
+    .attr("fill", getCores().certo)
+    .attr("fill-opacity", 0.3);
+
+  const linha = d3.line()
+    .x(d => x(d.n))
+    .y(d => y(d.total));
+
+  svg.append("path")
+    .datum(pontos)
+    .attr("d", linha)
+    .attr("fill", "none")
+    .attr("stroke", getCores().certo)
+    .attr("stroke-width", 3);
+
+  return svg.node();
+}
+```
+
+### Column {width=50%}
+
+```{ojs}
+//| echo: false
+//| title: "Tempo de resposta por pergunta"
+
+// Barras: verde = acertou, rosa = errou
+graficoTempos = {
+  const width = 600;
+  const height = 260;
+  const total = questions.questions.length;
+  const svg = criarSvg(width, height);
+
+  // O eixo vai pelo menos até 6 segundos
+  let maximo = 6;
+  for (const r of results) {
+    if (r.time > maximo) {
+      maximo = Math.ceil(r.time);
+    }
+  }
+
+  const x = d3.scaleBand().domain(d3.range(1, total + 1)).range([45, width - 20]).padding(0.3);
+  const y = d3.scaleLinear().domain([0, maximo]).range([height - 35, 15]);
+
+  desenharGrelha(svg, y, y.ticks(4), 45, width - 20, "s");
+
+  for (let i = 1; i <= total; i++) {
+    svg.append("text")
+      .attr("x", x(i) + x.bandwidth() / 2)
+      .attr("y", height - 12)
+      .attr("text-anchor", "middle")
+      .attr("fill", getCores().texto)
+      .attr("font-size", 12)
+      .text(i);
+  }
+
+  for (let i = 0; i < results.length; i++) {
+    let cor = getCores().errado;
+    if (results[i].correct) {
+      cor = getCores().certo;
+    }
+
+    svg.append("rect")
+      .attr("x", x(i + 1))
+      .attr("y", y(results[i].time))
+      .attr("width", x.bandwidth())
+      .attr("height", y(0) - y(results[i].time))
+      .attr("rx", 5)
+      .attr("fill", cor);
+  }
+
+  return svg.node();
+}
+```
+
+## Row {.charts}
+
+### Column {width=50%}
+
+```{ojs}
+//| echo: false
+//| title: "Desempenho por categoria"
+
+// Radar: uma ponta por categoria, quanto mais longe do centro melhor
+graficoRadar = {
+  const width = 600;
+  const height = 260;
+  const centroX = 300;
+  const centroY = 135;
+  const raio = 85;
+  const categorias = questions.categories;
+  const svg = criarSvg(width, height);
+
+  // Ponto de uma categoria: i = posição, valor = 0 a 1 (distância ao centro)
+  function ponto(i, valor) {
+    const angulo = (i / categorias.length) * 2 * Math.PI - Math.PI / 2;
+    return [
+      centroX + Math.cos(angulo) * raio * valor,
+      centroY + Math.sin(angulo) * raio * valor
+    ];
+  }
+
+  // Polígonos da grelha (25%, 50%, 75% e 100%)
+  for (const nivel of [0.25, 0.5, 0.75, 1]) {
+    const pontos = [];
+    for (let i = 0; i < categorias.length; i++) {
+      pontos.push(ponto(i, nivel));
+    }
+
+    svg.append("polygon")
+      .attr("points", pontos.join(" "))
+      .attr("fill", "none")
+      .attr("stroke", "white")
+      .attr("stroke-opacity", 0.15);
+  }
+
+  // Percentagem de acertos de cada categoria
+  const valores = [];
+  for (let i = 0; i < categorias.length; i++) {
+    const respostas = results.filter(r => r.category === categorias[i]);
+    const certas = respostas.filter(r => r.correct).length;
+
+    let percentagem = 0;
+    if (respostas.length > 0) {
+      percentagem = certas / respostas.length;
+    }
+    valores.push(percentagem);
+
+    // Nomes à esquerda alinham pelo fim, à direita pelo início, em cima e em baixo ao centro
+    const fora = ponto(i, 1.2);
+    let alinhamento = "middle";
+    if (fora[0] < centroX - 5) {
+      alinhamento = "end";
+    } else if (fora[0] > centroX + 5) {
+      alinhamento = "start";
+    }
+
+    svg.append("text")
+      .attr("x", fora[0])
+      .attr("y", fora[1] + 4)
+      .attr("text-anchor", alinhamento)
+      .attr("fill", getCores().texto)
+      .attr("font-size", 12)
+      .text(categorias[i] + " " + Math.round(percentagem * 100) + "%");
+  }
+
+  const dados = [];
+  for (let i = 0; i < categorias.length; i++) {
+    dados.push(ponto(i, valores[i]));
+  }
+
+  svg.append("polygon")
+    .attr("points", dados.join(" "))
+    .attr("fill", "#8b6cff")
+    .attr("fill-opacity", 0.45)
+    .attr("stroke", getCores().linha)
+    .attr("stroke-width", 3);
+
+  return svg.node();
+}
+```
+
+### Column {width=50%}
+
+```{ojs}
+//| echo: false
+//| title: "Distribuição dos tempos de resposta"
+
+// Histograma: quantas respostas demoraram cada intervalo de 1 segundo
+graficoHistograma = {
+  const width = 600;
+  const height = 260;
+  const svg = criarSvg(width, height);
+
+  // 8 intervalos: 0-1s, 1-2s, ..., 6-7s e 7s ou mais
+  const contagem = [0, 0, 0, 0, 0, 0, 0, 0];
+  for (const r of results) {
+    let posicao = Math.floor(r.time);
+    if (posicao > 7) {
+      posicao = 7;
+    }
+    contagem[posicao]++;
+  }
+
+  let maximo = 3;
+  for (const n of contagem) {
+    if (n > maximo) {
+      maximo = n;
+    }
+  }
+
+  const x = d3.scaleBand().domain(d3.range(8)).range([45, width - 20]).padding(0.2);
+  const y = d3.scaleLinear().domain([0, maximo]).range([height - 35, 15]);
+
+  desenharGrelha(svg, y, y.ticks(4), 45, width - 20, "");
+
+  for (let i = 0; i < 8; i++) {
+    let nome = i + "-" + (i + 1) + "s";
+    if (i === 7) {
+      nome = "7s+";
+    }
+
+    svg.append("text")
+      .attr("x", x(i) + x.bandwidth() / 2)
+      .attr("y", height - 12)
+      .attr("text-anchor", "middle")
+      .attr("fill", getCores().texto)
+      .attr("font-size", 12)
+      .text(nome);
+
+    svg.append("rect")
+      .attr("x", x(i))
+      .attr("y", y(contagem[i]))
+      .attr("width", x.bandwidth())
+      .attr("height", y(0) - y(contagem[i]))
+      .attr("rx", 5)
+      .attr("fill", getCores().tempos);
+  }
+
+  return svg.node();
+}
+```
