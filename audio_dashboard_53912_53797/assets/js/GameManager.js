@@ -1,7 +1,9 @@
 // Lógica do Jogo
 class GameManager {
-    constructor(questions, card) {
-        this.questions = questions;
+    constructor(questions, card) { //Alterado
+        this.allQuestions = questions; //Adicionado. Vai ser onde estão todas as 20 perguntas
+        this.questions = []; //Adicionado. São as perguntas do jogo atual
+        this.userQuestions = []; //Adicionado. São as perguntas adicionadas pelo utilizador
         this.card = card;
 
         this.currentIndex = 0;
@@ -25,6 +27,8 @@ class GameManager {
     }
 
     start() {
+        this.selectQuestions();
+
         this.currentIndex = 0;
         this.score = 0;
         this.correctCount = 0;
@@ -35,6 +39,39 @@ class GameManager {
         console.log('Jogo iniciado');
         this.notifyChange();
         this.showQuestion();
+    }
+
+    //Adicionado. Basicamente baralha as perguntas
+    shuffleQuestions(questions) {
+        for (let i = questions.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+
+            const temp = questions[i];
+            questions[i] = questions[j];
+            questions[j] = temp;
+        }
+    }
+
+    //Adicionado também. Ele escolhe as perguntas por categoria
+    selectQuestions() {
+        this.questions = [];
+
+        const categories = ["Animais", "Veículos", "Natureza", "Casa", "Música"];
+
+        const doubleCategory = categories[Math.floor(Math.random() * categories.length)];
+
+        for (const category of categories) {
+            const categoryQuestions = this.allQuestions.filter(q => q.category === category);
+
+            this.shuffleQuestions(categoryQuestions);
+
+            const n = category === doubleCategory ? 2 : 1;
+
+            this.questions.push(...categoryQuestions.slice(0, n));
+        }
+
+        this.shuffleQuestions(this.questions);
+        this.questions.push(...this.userQuestions);
     }
 
     async showQuestion() {
@@ -135,6 +172,7 @@ class GameManager {
     // Acrescenta uma pergunta do utilizador
     addQuestion(question) {
         console.log(`Pergunta adicionada: ${question.question}`);
+        this.userQuestions.push(question);
         this.questions.push(question);
 
         let number = this.currentIndex + 1;

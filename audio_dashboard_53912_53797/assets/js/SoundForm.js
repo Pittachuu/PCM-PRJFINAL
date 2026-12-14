@@ -28,6 +28,11 @@ class SoundForm {
     }
 
     setupEvents() {
+        //Adicionado
+        document.getElementById('chooseAudioFile').addEventListener('click', () => {
+            document.getElementById('add-file').click();
+        });
+
         document.getElementById('add-button').addEventListener('click', () => {
             this.showMessage('', true);
             this.dialog.showModal();
