@@ -4,7 +4,7 @@ class App {
         this.audioProcessor = new AudioProcessor();
         this.cityCanvas = new CityCanvas(document.getElementById('cityCanvas'), this.audioProcessor);
         this.questionCard = new QuestionCard(document.getElementById('card-area'), this.audioProcessor);
-        this.game = new GameManager(questions.questions, this.questionCard);
+        this.game = new GameManager(questions.questions, this.questionCard, questions.categories);
         this.soundForm = new SoundForm(this.game, this.audioProcessor, questions.categories);
 
         // Inicialização
