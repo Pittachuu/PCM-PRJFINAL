@@ -31,7 +31,7 @@ class AudioProcessor {
         this.stop();
         this.audioContext = new AudioContext();
 
-        // Controlo do volume
+        // Controlar o volume
         this.gainNode = this.audioContext.createGain();
         this.gainNode.gain.value = this.volume;
         this.gainNode.connect(this.audioContext.destination);
@@ -188,7 +188,7 @@ class AudioProcessor {
         };
     }
 
-    // Divide o som em pedaços e guarda o valor mais alto de cada um (para a waveform)
+    // Divide o som em partes e guarda o valor mais alto de cada um (para a waveform)
     calculatePeaks(count) {
         const samples = this.audioBuffer.getChannelData(0);
         const blockSize = Math.floor(samples.length / count);
