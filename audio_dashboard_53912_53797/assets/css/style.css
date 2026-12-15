@@ -41,17 +41,17 @@ body {
 }
 
 .question-card {
-  position: relative; /* relative = o cartão passa a ser a referência para o botão de minimizar */
+  position: relative; 
   width: 100%;
-  max-width: 760px; /* largura máxima: o cartão nunca passa deste valor */
-  margin: 0 auto; /* espaço por fora do elemento (cima/baixo, lados); "auto" nos lados centra-o */
-  padding: 28px; /* espaço entre a borda do cartão e o conteúdo */
-  border-radius: 24px; /* arredonda os cantos */
+  max-width: 760px; 
+  margin: 0 auto;
+  padding: 28px;
+  border-radius: 24px;
   background-color: rgba(30, 27, 80, 0.55);
-  backdrop-filter: blur(14px); /* desfoca o que está por trás (efeito vidro) */
+  backdrop-filter: blur(14px);
   border: 1px solid rgba(165, 139, 255, 0.45);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
-  color: white; /* cor do texto */
+  color: white;
 }
 
 .audio-player {
@@ -318,9 +318,9 @@ body {
   background-color: #3a3190;
 }
 
-/* Minimizado: o cartão encolhe e só fica o botão para voltar a mostrar a pergunta */
+
 .question-card.minimized {
-  width: fit-content; /* fit-content = a largura ajusta-se ao conteúdo */
+  width: fit-content; 
   max-width: none;
   padding: 6px;
 }
@@ -330,7 +330,7 @@ body {
 }
 
 .question-card.minimized .minimize-btn {
-  position: static; /* static = volta à posição normal, dentro do cartão */
+  position: static;
 }
 
 /* Fim do jogo: sem waveform, play e volume, e o resultado centrado */
@@ -599,17 +599,15 @@ body {
   margin-top: 16px;
 }
 
-/* Em ecrãs pequenos (telemóvel) as opções passam a uma coluna */
+
 @media (max-width: 600px) {
 
-    /* Permite scroll vertical na página */
   html,
   body.quarto-dashboard {
     height: auto !important;
     overflow-y: auto !important;
   }
 
-  /* Retira a altura fixa do dashboard */
   #quarto-document-content {
     height: auto !important;
     overflow: visible !important;
