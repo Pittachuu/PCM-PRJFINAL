@@ -182,7 +182,7 @@ mutable results = []
 graficoProgresso = {
   const width = 300;
   const height = 130;
-  const total = app.game.questions.length; //Alterado para os 3 gráficos. Agora, o array correto é esse
+  const total = app.game.questions.length;
   const svg = criarSvg(width, height);
 
   console.log("Perguntas do jogo:", total);
@@ -306,14 +306,13 @@ graficoAcertosErros = {
 //| title: "Categorias"
 
 // Barras: percentagem de acertos em cada categoria
-//Alterado :) (Sim, podes remover)
 graficoCategorias = {
   const categorias = questions.categories;
   const width = 300;
-  const height = Math.max(130, categorias.length * 28 + 10); //Alterado aqui (original: height = 130)
+  const height = Math.max(130, categorias.length * 28 + 10);
 
   const svg = criarSvg(width, height)
-    .style("height", height + "px"); //Alterado aqui
+    .style("height", height + "px");
 
   const x = d3.scaleLinear().domain([0, 100]).range([0, 150]);
 
@@ -326,14 +325,14 @@ graficoCategorias = {
       percentagem = Math.round((certas / respostas.length) * 100);
     }
 
-    const y = 14 + i * 28; //Alterado aqui (original: y = 14 + i*28)
+    const y = 14 + i * 28;
 
     svg.append("text")
       .attr("x", 4)
-      .attr("y", y + 5) //Alterado aqui (original: ("y", y + 9)
-      .attr("dominant-baseline", "middle") //Adicionado
+      .attr("y", y + 5) 
+      .attr("dominant-baseline", "middle") 
       .attr("fill", "white")
-      .attr("font-size", 14) //Alterado aqui (original: ("font-size", 11))
+      .attr("font-size", 14) 
       .text(categorias[i]);
 
     // Barra de fundo (100%)
@@ -357,10 +356,10 @@ graficoCategorias = {
 
     svg.append("text")
       .attr("x", 232)
-      .attr("y", y + 5) //Alterado aqui (original: ("y", y + 9)
-      .attr("dominant-baseline", "middle") //Adicionado
+      .attr("y", y + 5) 
+      .attr("dominant-baseline", "middle") 
       .attr("fill", "white")
-      .attr("font-size", 14)  //Alterado aqui (original: ("font-size", 11))
+      .attr("font-size", 14) 
       .text(percentagem + "%");
   }
 
@@ -514,7 +513,7 @@ graficoTempos = {
 //| echo: false
 //| title: "Desempenho por categoria"
 
-// Radar: uma ponta por categoria, quanto mais longe do centro melhor
+// Radar: uma ponta por categoria
 graficoRadar = {
   const width = 600;
   const height = 260;
