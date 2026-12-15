@@ -28,9 +28,12 @@ class SoundForm {
     }
 
     setupEvents() {
-        //Adicionado
         document.getElementById('chooseAudioFile').addEventListener('click', () => {
             document.getElementById('add-file').click();
+        });
+
+        document.getElementById('add-file').addEventListener('change', () => {
+            this.showFileName();
         });
 
         document.getElementById('add-button').addEventListener('click', () => {
@@ -97,7 +100,20 @@ class SoundForm {
         this.nextId++;
         this.game.addQuestion(question);
         this.form.reset();
+        this.showFileName();
         this.showMessage('Som adicionado! Aparece no fim das perguntas.', true);
+    }
+
+    // Mostra o nome do ficheiro escolhido no botão
+    showFileName() {
+        const file = document.getElementById('add-file').files[0];
+        const button = document.getElementById('chooseAudioFile');
+
+        if (file) {
+            button.textContent = file.name;
+        } else {
+            button.textContent = 'Escolher ficheiro';
+        }
     }
 
     // Mostra uma mensagem no formulário (verde se correu bem, rosa se houve erro)

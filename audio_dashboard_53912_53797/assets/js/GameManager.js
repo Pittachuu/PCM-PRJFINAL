@@ -1,10 +1,10 @@
 // Lógica do Jogo
 class GameManager {
-    constructor(questions, card, categories) { //Alterado
-        this.allQuestions = questions; //Adicionado. Vai ser onde estão todas as 20 perguntas
-        this.questions = []; //Adicionado. São as perguntas do jogo atual
-        this.userQuestions = []; //Adicionado. São as perguntas adicionadas pelo utilizador
-        this.categories = categories; //Adicionado. Agora, o GameManager recebe todas as categorias disponíveis
+    constructor(questions, card, categories) {
+        this.allQuestions = questions; //Vai ser onde estão todas as 20 perguntas
+        this.questions = []; //São as perguntas do jogo atual
+        this.userQuestions = []; //São as perguntas adicionadas pelo utilizador
+        this.categories = categories; //Agora, o GameManager recebe todas as categorias disponíveis
         this.card = card;
 
         this.currentIndex = 0;
@@ -42,7 +42,7 @@ class GameManager {
         this.showQuestion();
     }
 
-    //Adicionado. Basicamente baralha as perguntas
+    //Basicamente baralha as perguntas
     shuffleQuestions(questions) {
         for (let i = questions.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -53,7 +53,7 @@ class GameManager {
         }
     }
 
-    //Adicionado também. Ele escolhe as perguntas por categoria
+    //Ele escolhe as perguntas por categoria
     selectQuestions() {
         this.questions = [];
 
