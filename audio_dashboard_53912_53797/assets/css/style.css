@@ -16,7 +16,6 @@ body {
   border: none !important;
 }
 
-/* Os cartões do Quarto ficam invisíveis para deixar ver a cidade */
 .card {
   background: transparent !important;
   box-shadow: none !important;
@@ -29,7 +28,6 @@ body {
   justify-content: center;
 }
 
-/* Esconde o botão de ecrã inteiro que o Quarto põe nos cartões */
 .bslib-full-screen-enter {
   display: none !important;
 }
@@ -261,7 +259,6 @@ body {
   width: 100%;
 }
 
-/* Scroll vertical no cartão das categorias, as 3 abaixo */
 .charts .card[data-title="Categorias"] .card-body {
   display: block !important;
   min-height: 0;
@@ -334,7 +331,6 @@ body {
   position: static;
 }
 
-/* Fim do jogo: sem waveform, play e volume, e o resultado centrado */
 .question-card.ended .audio-player {
   display: none;
 }
@@ -382,7 +378,6 @@ body {
   color: #a58bff;
 }
 
-/* Deixa espaço no fundo da página para o footer não tapar nada */
 .bslib-page-fill {
   padding-bottom: 38px !important;
 }
@@ -609,7 +604,6 @@ body {
     overflow: visible !important;
   }
 
-  /* As secções passam a ter alturas independentes do ecrã */
   #jogo > .bslib-grid,
   #estatísticas > .bslib-grid {
     height: auto !important;
@@ -620,13 +614,11 @@ body {
     gap: 30px;
   }
 
-  /* Os gráficos passam a estar uns por baixo dos outros */
   .charts {
     grid-template-columns: minmax(0, 1fr) !important;
     grid-auto-rows: auto !important;
   }
 
-  /* Altura dos cartões dos gráficos */
   .charts .card {
     height: 220px;
     align-items: center;
@@ -636,7 +628,6 @@ body {
     margin-top: 23px;
   }
 
-  /* Espaçamento entre os elementos do jogo */
   #quiz {
     display: flex;
     flex-direction: column;
@@ -656,7 +647,6 @@ body {
     order: -1;
   }
 
-  /* As métricas deixam de estar fixas nos lados e passam a uma fila por cima do cartão */
   .metrics {
     position: static;
     width: 100%;
@@ -665,7 +655,6 @@ body {
     gap: 8px;
   }
 
-  /* Cartões com a mesma largura: 3 em cima (esquerda) e 2 em baixo (direita) */
   #metrics-left {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -693,7 +682,6 @@ body {
     font-size: 16px;
   }
 
-  /* Cartão da pergunta mais compacto para caber no ecrã sem scroll */
   .question-card {
     padding: 16px;
   }
@@ -722,7 +710,6 @@ body {
     white-space: nowrap;
   }
 
-  /* O botão de adicionar som passa para o fluxo normal, por cima do cartão */
   .add-btn {
     position: static;
     width: 100%;
@@ -762,7 +749,6 @@ body {
     font-size: 28px;
   }
 
-  /* Footer com letra mais pequena para caber numa só linha */
   .bottom-bar {
     padding: 0 10px;
   }
