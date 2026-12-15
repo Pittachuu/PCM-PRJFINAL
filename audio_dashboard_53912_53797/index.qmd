@@ -185,6 +185,9 @@ graficoProgresso = {
   const total = app.game.questions.length;
   const svg = criarSvg(width, height);
 
+  console.log("Perguntas do jogo:", total);
+  console.log("Perguntas do JSON:", questions.questions.length);
+
   const x = d3.scaleLinear().domain([1, total]).range([35, width - 15]);
   const y = d3.scaleLinear().domain([0, 100]).range([height - 22, 10]);
 
