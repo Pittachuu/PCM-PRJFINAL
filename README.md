@@ -2,7 +2,6 @@
 
 Site: https://pittachuu.github.io/PCM-PRJFINAL/audio_dashboard_53912_53797/index.html#
 
-
 <h3> Projeto Final da cadeira Produção de Conteúdos Multimédia. <br>
   ISEL Curso LEIM. </h3> <br>
 
@@ -100,34 +99,34 @@ audio-dashboard/
 
 O ficheiro tem 20 perguntas, 4 por categoria. Em cada jogo, o `GameManager` escolhe ao acaso uma pergunta de cada categoria e mais uma de uma categoria à sorte (6 no total) e baralha-as.
 
-Para acrescentar perguntas a uma das categorias existentes basta copiar um bloco e mudar os valores, sem mexer no código. Uma categoria nova também tem de ser acrescentada à lista de categorias do método `selectQuestions` do `GameManager`.
+Para acrescentar perguntas a uma das categorias existentes basta copiar um bloco e mudar os valores, sem mexer no código.
 
 ### Sons necessários
 
 Ficheiros esperados em `assets/audio/`, com estes nomes:
 
-| Ficheiro | Categoria | Pergunta |
-| -------- | --------- | -------- |
-| `cao.wav` | Animais | Que animal é este? (Cão) |
-| `gato.wav` | Animais | Que animal é este? (Gato) |
-| `cavalo.wav` | Animais | Que animal é este? (Cavalo) |
-| `vaca.wav` | Animais | Que animal é este? (Vaca) |
-| `motor.wav` | Veículos | Que veículo é este? (Mota) |
-| `comboio.wav` | Veículos | Que veículo é este? (Comboio) |
-| `aviao.wav` | Veículos | Que veículo é este? (Avião) |
-| `barco.wav` | Veículos | Que veículo é este? (Barco) |
-| `chuva.wav` | Natureza | Que som da natureza é este? (Chuva) |
-| `vento.wav` | Natureza | Que som da natureza é este? (Vento) |
-| `trovao.wav` | Natureza | Que som da natureza é este? (Trovão) |
-| `mar.wav` | Natureza | Que som da natureza é este? (Mar) |
-| `campainha.wav` | Casa | Que som de casa é este? (Campainha) |
-| `telefone.wav` | Casa | Que som de casa é este? (Telefone) |
-| `despertador.wav` | Casa | Que som de casa é este? (Despertador) |
-| `microondas.wav` | Casa | Que som de casa é este? (Micro-ondas) |
-| `musica1.wav` | Música | Que autor toca esta música? (Michael Jackson) |
-| `musica2.wav` | Música | Que autor toca esta música? (LadyGaga) |
-| `musica3.wav` | Música | Que autor toca esta música? (Drake) |
-| `musica4.wav` | Música | Que autor toca esta música? (Bruno Mars) |
+| Ficheiro          | Categoria | Pergunta                                      |
+| ----------------- | --------- | --------------------------------------------- |
+| `cao.wav`         | Animais   | Que animal é este? (Cão)                      |
+| `gato.wav`        | Animais   | Que animal é este? (Gato)                     |
+| `cavalo.wav`      | Animais   | Que animal é este? (Cavalo)                   |
+| `vaca.wav`        | Animais   | Que animal é este? (Vaca)                     |
+| `motor.wav`       | Veículos  | Que veículo é este? (Mota)                    |
+| `comboio.wav`     | Veículos  | Que veículo é este? (Comboio)                 |
+| `aviao.wav`       | Veículos  | Que veículo é este? (Avião)                   |
+| `barco.wav`       | Veículos  | Que veículo é este? (Barco)                   |
+| `chuva.wav`       | Natureza  | Que som da natureza é este? (Chuva)           |
+| `vento.wav`       | Natureza  | Que som da natureza é este? (Vento)           |
+| `trovao.wav`      | Natureza  | Que som da natureza é este? (Trovão)          |
+| `mar.wav`         | Natureza  | Que som da natureza é este? (Mar)             |
+| `campainha.wav`   | Casa      | Que som de casa é este? (Campainha)           |
+| `telefone.wav`    | Casa      | Que som de casa é este? (Telefone)            |
+| `despertador.wav` | Casa      | Que som de casa é este? (Despertador)         |
+| `microondas.wav`  | Casa      | Que som de casa é este? (Micro-ondas)         |
+| `musica1.wav`     | Música    | Que autor toca esta música? (Michael Jackson) |
+| `musica2.wav`     | Música    | Que autor toca esta música? (LadyGaga)        |
+| `musica3.wav`     | Música    | Que autor toca esta música? (Drake)           |
+| `musica4.wav`     | Música    | Que autor toca esta música? (Bruno Mars)      |
 
 Se a waveform aparecer como uma linha plana, o ficheiro de som não foi encontrado: confirmar o nome em `assets/audio/` e a consola do browser.
 
@@ -183,7 +182,7 @@ O formulário recebe o ficheiro de som, a pergunta, as 4 opções, a opção cer
 | `AudioProcessor` | Decodifica, toca e analisa o som: frequências, forma de onda, volume, bandas e picos da waveform               |
 | `CityCanvas`     | Desenha a cidade no canvas e fazê-la reagir ao áudio                                                           |
 | `QuestionCard`   | Cartão da pergunta (waveform, play, volume, opções, minimizar), construído com `createElement` e `appendChild` |
-| `GameManager`    | Lógica do jogo: sorteio das perguntas, pergunta atual, pontuação, tempo, sequência e resultados                                       |
+| `GameManager`    | Lógica do jogo: sorteio das perguntas, pergunta atual, pontuação, tempo, sequência e resultados                |
 | `SoundForm`      | Formulário para adicionar sons do utilizador                                                                   |
 
 ### Fluxo de dados
@@ -212,8 +211,6 @@ O formulário recebe o ficheiro de som, a pergunta, as 4 opções, a opção cer
 
 - Os sons adicionados pelo utilizador perdem-se ao fechar ou recarregar a página.
 - Um som adicionado a meio do jogo entra no fim da fila de perguntas do jogo atual e dos seguintes.
-- As categorias do sorteio estão escritas no `GameManager`, por isso uma categoria nova no `questions.json` também tem de ser acrescentada lá.
-- O `AudioProcessor` não inclui o microfone do TP3, porque o jogo não o usa.
 - Desenvolvido e testado no Chromium (a base do Chrome e do Edge).
 
 ## Tecnologias
